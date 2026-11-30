@@ -27,3 +27,12 @@ header a, .cta { background-color: #28231f !important; color: #fff !important; -
 #chat[hidden], #pedido[hidden], #detail[hidden] { display: none !important; }
 #chat { max-height: calc(100vh - 100px); overflow-y: auto; }
 :focus-visible { outline: 3px solid #875823; outline-offset: 3px; }
+
+#pedido label { display:grid;gap:.35rem;font-weight:650 }
+#pedido input,#pedido textarea,#pedido select {font:inherit;padding:.7rem;border:1px solid #b9afa2;border-radius:10px;width:100%;box-sizing:border-box}
+#pedido fieldset {border:0;padding:0;margin:0;display:grid;gap:.9rem}
+#pedido fieldset[hidden]{display:none}
+#pedido pre {white-space:pre-wrap;font:inherit;background:#f6f1e8;color:#28231f;padding:1rem;border-radius:10px}
+#ayuda {color:#382d25;background:#fff;border:1px solid #74634d;margin:8px 0}
+
+#pedido [hidden]{display:none!important}

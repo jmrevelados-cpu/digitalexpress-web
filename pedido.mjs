@@ -1,101 +1,62 @@
-
-import { SEDES, cotizar, errorFotos } from './pedido-reglas.mjs';
-
-const form = document.querySelector('#pedido-form');
-const total = form.querySelector('output');
-const estado = document.querySelector('#pedido-estado');
-const contacto = document.querySelector('#pedido-contacto');
-const verificar = document.querySelector('#verificar-pago');
-const pagar = form.querySelector('[type="submit"]');
-const moneda = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' });
-const id = new URL(location.href).searchParams.get('pedido');
-const referencia = /^[0-9a-f-]{36}$/.test(id ?? '') ? id : '';
-let disponible = false;
-let enviando = false;
+const $ = id => document.getElementById(id);
+const controles = $('pedido-form');
+let categoria = '';
 
 function actualizar() {
-  const fotos = [...form.elements.fotos.files];
-  const error = errorFotos(fotos);
-  total.textContent = fotos.length
-    ? error || moneda.format(cotizar(fotos.length).total / 100)
-    : 'Selecciona tus fotos para ver el total.';
-  pagar.disabled = !disponible || Boolean(error) || enviando;
-  const mensaje = 'Hola, Digital Express. Quiero consultar por impresiones de 10 × 15 cm.'
-    + (referencia ? ' Mi referencia de prueba es ' + referencia + '.' : '');
-  contacto.href = 'https://wa.me/' + SEDES[form.elements.sede.value] + '?text=' + encodeURIComponent(mensaje);
-}
-
-async function consultar(url, opciones) {
-  const respuesta = await fetch(url, opciones);
-  const datos = await respuesta.json().catch(() => ({}));
-  if (!respuesta.ok) throw new Error(datos.error || 'No se pudo completar la solicitud.');
-  return datos;
-}
-
-async function revisarPago() {
-  verificar.disabled = true;
-  estado.textContent = 'Consultando el pago de prueba…';
-  try {
-    const datos = await consultar('/api/pedido-fotos?pedido=' + encodeURIComponent(referencia));
-    const mensajes = {
-      aprobado: 'Mercado Pago confirmó el pago de prueba.',
-      pendiente: 'El pago de prueba sigue pendiente.',
-      fallido: 'El pago de prueba fue rechazado o cancelado.',
-      reembolsado: 'El pago de prueba fue reembolsado.',
-    };
-    form.elements.sede.value = datos.sede;
-    contacto.hidden = false;
-    actualizar();
-    estado.textContent = mensajes[datos.estado] + ' Referencia ' + referencia + '.';
-  } catch (error) {
-    estado.textContent = error.message;
-  } finally {
-    verificar.disabled = false;
+  const ayuda = categoria === 'Ayuda';
+  const foto = categoria === 'Impresión de fotos';
+  const sede = $('sede').selectedOptions[0].text;
+  const medida = $('medida').value;
+  $('medida-libre').hidden = ayuda || medida !== 'Otra medida';
+  const cantidad = Number($('cantidad').value);
+  const partes = [ayuda ? 'Hola, Digital Express. Necesito orientación para elegir un producto.' : 'Hola, Digital Express. Quiero hacer un pedido.', 'Sede: ' + sede];
+  if (!ayuda) {
+    partes.push('Producto: ' + categoria);
+    if ($('modelo').value.trim()) partes.push('Modelo: ' + $('modelo').value.trim());
+    partes.push('Medida: ' + (medida === 'Otra medida' ? $('especial').value.trim() || 'Por definir' : medida));
+    partes.push('Cantidad: ' + ($('cantidad').value || 'Por definir'));
+    if (foto) partes.push('Acabado: ' + $('acabado').value);
+    partes.push('Entrega: ' + $('entrega').value);
+    if (foto && medida === '10 × 15 cm' && Number.isInteger(cantidad) && cantidad >= 1 && cantidad <= 20) {
+      const unitario = cantidad === 1 ? 5 : cantidad <= 5 ? 4 : cantidad <= 10 ? 3.5 : 3;
+      partes.push('Subtotal de impresión: S/ ' + (unitario * cantidad).toFixed(2));
+    }
   }
+  if ($('nota').value.trim()) partes.push('Detalles: ' + $('nota').value.trim());
+  partes.push(ayuda ? '¿Me ayudan a elegir?' : '¿Me confirman el precio final y cuándo estaría listo?');
+  $('resumen').textContent = partes.join('\n');
 }
 
-form.addEventListener('change', actualizar);
-form.addEventListener('submit', async event => {
-  event.preventDefault();
-  if (pagar.disabled) return;
-  enviando = true;
+function elegir(nombre) {
+  if (nombre !== categoria) {
+    controles.reset();
+    categoria = nombre;
+    const ayuda = nombre === 'Ayuda';
+    const foto = nombre === 'Impresión de fotos';
+    $('titulo').textContent = ayuda ? 'Habla con nuestro equipo' : nombre;
+    $('detalles').hidden = ayuda;
+    $('detalles').disabled = ayuda;
+    $('entrega-label').hidden = ayuda;
+    $('acabado-label').hidden = !foto;
+    $('modelo').placeholder = foto ? 'Ej. impresión con borde blanco' : 'Ej. modelo, color o material';
+    $('nota-label').textContent = ayuda ? '¿Qué tienes en mente? (opcional)' : 'Detalles adicionales (opcional)';
+    const opciones = foto ? ['10 × 15 cm','13 × 18 cm','15 × 20 cm','20 × 25 cm','Otra medida','Por definir'] : ['Por definir','Otra medida'];
+    $('medida').replaceChildren(...opciones.map(texto => new Option(texto, texto)));
+  }
+  $('chat').hidden = true;
+  $('pedido').hidden = false;
   actualizar();
-  estado.textContent = 'Preparando tus fotos y el pago de prueba…';
-  try {
-    const datos = await consultar('/api/pedido-fotos', { method: 'POST', body: new FormData(form) });
-    location.assign(datos.checkout);
-  } catch (error) {
-    estado.textContent = error.message;
-    enviando = false;
-    actualizar();
-  }
-});
-window.addEventListener('pageshow', event => {
-  if (event.persisted) {
-    enviando = false;
-    actualizar();
-  }
-});
-verificar.addEventListener('click', revisarPago);
-actualizar();
-
-if (referencia) {
-  const panel = document.querySelector('#pedido');
-  panel.hidden = false;
-  form.hidden = true;
-  document.querySelector('#pedido-title').textContent = 'Estado del pago de prueba';
-  document.querySelector('#pedido-instrucciones').hidden = true;
-  contacto.hidden = true;
-  verificar.hidden = false;
-  revisarPago();
-  panel.scrollIntoView({ block: 'start' });
-} else {
-  consultar('/api/pedido-fotos').then(datos => {
-    disponible = datos.disponible === true;
-    actualizar();
-    estado.textContent = disponible ? 'Usa únicamente fotos y datos de prueba.'
-      : 'Pago de prueba pendiente de habilitación.';
-  }).catch(() => {
-    estado.textContent = 'Pago de prueba pendiente de habilitación.';
-  });
+  $('titulo').focus({preventScroll:true});
+  $('pedido').scrollIntoView({behavior:'smooth'});
 }
+document.querySelectorAll('[data-cat]').forEach(boton => boton.addEventListener('click', () =>
+  elegir(boton.dataset.cat === 'Nuestros trabajos' ? 'Ayuda' : boton.dataset.cat)));
+$('chispa').onclick = () => { $('chat').hidden = !$('chat').hidden; };
+$('cerrar').onclick = () => { $('chat').hidden = true; };
+controles.addEventListener('input', actualizar);
+controles.addEventListener('change', actualizar);
+controles.addEventListener('submit', evento => {
+  evento.preventDefault();
+  actualizar();
+  location.assign('https://wa.me/' + $('sede').value + '?text=' + encodeURIComponent($('resumen').textContent));
+});
