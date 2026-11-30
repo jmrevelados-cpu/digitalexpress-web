@@ -38,6 +38,9 @@ function actualizar() {
   if ($('nota').value.trim()) partes.push('Detalles: ' + $('nota').value.trim());
   partes.push(ayuda ? '¿Me ayudan a elegir?' : '¿Me confirman el precio final y cuándo estaría listo?');
   $('resumen').textContent = partes.join('\n');
+  $('abrir-wa').href = 'https://wa.me/' + $('sede').value + '?text=' + encodeURIComponent($('resumen').textContent);
+  $('numero').textContent = 'WhatsApp ' + sede + ': +' + $('sede').value;
+  $('aviso').textContent = '';
 }
 
 function elegir(nombre) {
@@ -69,8 +72,24 @@ $('chispa').onclick = () => { $('chat').hidden = !$('chat').hidden; };
 $('cerrar').onclick = () => { $('chat').hidden = true; };
 controles.addEventListener('input', actualizar);
 controles.addEventListener('change', actualizar);
+$('abrir-wa').addEventListener('click', evento => {
+  if (!controles.reportValidity()) evento.preventDefault();
+});
 controles.addEventListener('submit', evento => {
   evento.preventDefault();
-  actualizar();
-  location.assign('https://wa.me/' + $('sede').value + '?text=' + encodeURIComponent($('resumen').textContent));
+  $('abrir-wa').click();
+});
+$('copiar').addEventListener('click', async () => {
+  if (!controles.reportValidity()) return;
+  try {
+    await navigator.clipboard.writeText($('resumen').textContent);
+    $('aviso').textContent = 'Pedido copiado. Pégalo en el chat de tu sede.';
+  } catch {
+    const rango = document.createRange();
+    rango.selectNodeContents($('resumen'));
+    const seleccion = window.getSelection();
+    seleccion.removeAllRanges();
+    seleccion.addRange(rango);
+    $('aviso').textContent = 'El mensaje está seleccionado. Usa Copiar en tu dispositivo.';
+  }
 });
