@@ -1,6 +1,7 @@
 const $ = id => document.getElementById(id);
 const controles = $('pedido-form');
 const medidasFoto = ["9x12","10x15","13x18","15x15","15x20","15x25","15x30","15x45","20x20","20x25","20x30","20x35","25x25","25x30","25x35","25x38","25x40","25x45","25x50","25x55","25x60","30x30","30x40","30x45","30x50","30x60","40x50","40x60","50x60","50x70","50x80","50x90","60x80","60x90","70x100","80x100","90x100","100x100","100x120"].map(m => m.replace('x', ' × ') + ' cm');
+const medidasMarco = ['10 × 15 cm','13 × 18 cm','15 × 20 cm','20 × 25 cm','25 × 35 cm','30 × 40 cm'];
 const conBrillo = new Set(['9 × 12 cm', '10 × 15 cm', '13 × 18 cm']);
 let categoria = '';
 
@@ -28,6 +29,7 @@ function actualizar() {
     if ($('modelo').value.trim()) partes.push('Modelo: ' + $('modelo').value.trim());
     partes.push('Medida: ' + (medida === 'Otra medida' ? $('especial').value.trim() || 'Por definir' : medida));
     partes.push('Cantidad: ' + ($('cantidad').value || 'Por definir'));
+    if (categoria === 'Cuadros de madera') partes.push('Color del marco: ' + $('color-marco').value);
     if (foto) partes.push('Acabado: ' + $('acabado').value);
     partes.push('Entrega: ' + $('entrega').value);
     if (foto && medida === '10 × 15 cm' && Number.isInteger(cantidad) && cantidad >= 1 && cantidad <= 20) {
@@ -57,7 +59,11 @@ function elegir(nombre) {
     $('modelo').placeholder = foto ? 'Ej. impresión con borde blanco' : 'Ej. modelo, color o material';
     $('nota-label').textContent = ayuda ? '¿Qué tienes en mente? (opcional)' : 'Detalles adicionales (opcional)';
     $('modelo').parentElement.hidden = foto;
-    const opciones = foto ? ['Por definir', ...medidasFoto, 'Otra medida'] : ['Por definir','Otra medida'];
+    const marco = nombre === 'Cuadros de madera';
+    $('color-label').hidden = !marco;
+    $('modelo').parentElement.hidden = foto || marco;
+    const medidas = foto ? medidasFoto : marco ? medidasMarco : [];
+    const opciones = ['Por definir', ...medidas, 'Otra medida'];
     $('medida').replaceChildren(...opciones.map(texto => new Option(texto, texto)));
   }
   $('chat').hidden = true;
