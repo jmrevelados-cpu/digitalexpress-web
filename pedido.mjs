@@ -1,7 +1,36 @@
 const $ = id => document.getElementById(id);
 const controles = $('pedido-form');
 const medidasFoto = ["9x12","10x15","13x18","15x15","15x20","15x25","15x30","15x45","20x20","20x25","20x30","20x35","25x25","25x30","25x35","25x38","25x40","25x45","25x50","25x55","25x60","30x30","30x40","30x45","30x50","30x60","40x50","40x60","50x60","50x70","50x80","50x90","60x80","60x90","70x100","80x100","90x100","100x100","100x120"].map(m => m.replace('x', ' × ') + ' cm');
-const medidasMarco = ['10 × 15 cm','13 × 18 cm','15 × 20 cm','20 × 25 cm','25 × 35 cm','30 × 40 cm'];
+const modelosMarco = ["Blanco esencial","Premium cuadrado","Moldura natural","Moldura marrón","Moldura negra","Moldura dorada"];
+const archivosMarco = ["ChatGPT Image 2 jun 2026, 11_40_28.png","ChatGPT Image 5 jun 2026, 10_07_16.png","ChatGPT Image 5 jun 2026, 10_11_28.png","ChatGPT Image 8 may 2026, 13_50_04.png","ChatGPT Image 8 may 2026, 16_18_49.png","ChatGPT Image 8 may 2026, 17_44_10.png","ChatGPT Image 8 may 2026, 18_19_18.png"];
+const coloresMarco = ["Blanco","Gris / plateado","Madera natural","Marrón","Negro","Dorado"];
+const medidasBase = ['10 × 15 cm','13 × 18 cm','15 × 20 cm','20 × 25 cm'];
+const opcionesMarco = [
+  { colores: ['Blanco'], medidas: [...medidasBase,'20 × 30 cm','30 × 40 cm'], fichas:[0] },
+  { colores: coloresMarco, medidas: [10,15,20,25,30].map(n => n + ' × ' + n + ' cm'), fichas:[1,2] },
+  ...coloresMarco.slice(2).map((color,i) => ({colores:[color],medidas:medidasBase,fichas:[i+3]})),
+];
+const fotosLocales = new Map();
+function presentarMarco() {
+  const selector = $('coleccion-marco');
+  const modelo = opcionesMarco[selector.selectedIndex];
+  if ($('galeria-marco').dataset.modelo === selector.value) return;
+  $('galeria-marco').dataset.modelo = selector.value;
+  $('color-marco').replaceChildren(...modelo.colores.map(s => new Option(s,s)));
+  $('color-marco').disabled = modelo.colores.length === 1;
+  $('medida').replaceChildren(...['Por definir',...modelo.medidas,'Otra medida'].map(s => new Option(s,s)));
+  $('galeria-marco').replaceChildren();
+  for (const indice of modelo.fichas) {
+    const foto = document.createElement('img');
+    foto.alt = 'Ficha de ' + selector.value + (modelo.fichas.length > 1 ? ' · vista ' + (modelo.fichas.indexOf(indice)+1) : '');
+    foto.style.cssText = 'width:100%;max-width:520px;height:auto;display:block;margin:12px 0';
+    foto.onerror = () => { foto.hidden = true; foto.style.display = 'none'; };
+    foto.src = fotosLocales.get(archivosMarco[indice]) || './' + archivosMarco[indice];
+    $('galeria-marco').append(foto);
+    /* enlace de revisión */
+  }
+}
+
 const conBrillo = new Set(['9 × 12 cm', '10 × 15 cm', '13 × 18 cm']);
 let categoria = '';
 
@@ -9,6 +38,7 @@ function actualizar() {
   const ayuda = categoria === 'Ayuda';
   const foto = categoria === 'Impresión de fotos';
   const sede = $('sede').selectedOptions[0].text;
+  if (categoria === 'Cuadros de madera') presentarMarco();
   const medida = $('medida').value;
   $('medida-libre').hidden = ayuda || medida !== 'Otra medida';
   if (foto) {
@@ -29,7 +59,7 @@ function actualizar() {
     if ($('modelo').value.trim()) partes.push('Modelo: ' + $('modelo').value.trim());
     partes.push('Medida: ' + (medida === 'Otra medida' ? $('especial').value.trim() || 'Por definir' : medida));
     partes.push('Cantidad: ' + ($('cantidad').value || 'Por definir'));
-    if (categoria === 'Cuadros de madera') partes.push('Color del marco: ' + $('color-marco').value);
+    if (categoria === 'Cuadros de madera') partes.push('Modelo: ' + $('coleccion-marco').value, 'Color del marco: ' + $('color-marco').value);
     if (foto) partes.push('Acabado: ' + $('acabado').value);
     partes.push('Entrega: ' + $('entrega').value);
     if (foto && medida === '10 × 15 cm' && Number.isInteger(cantidad) && cantidad >= 1 && cantidad <= 20) {
@@ -60,9 +90,10 @@ function elegir(nombre) {
     $('nota-label').textContent = ayuda ? '¿Qué tienes en mente? (opcional)' : 'Detalles adicionales (opcional)';
     $('modelo').parentElement.hidden = foto;
     const marco = nombre === 'Cuadros de madera';
-    $('color-label').hidden = !marco;
+    $('modelos-marco').hidden = !marco;
+    delete $('galeria-marco').dataset.modelo;
     $('modelo').parentElement.hidden = foto || marco;
-    const medidas = foto ? medidasFoto : marco ? medidasMarco : [];
+    const medidas = foto ? medidasFoto : [];
     const opciones = ['Por definir', ...medidas, 'Otra medida'];
     $('medida').replaceChildren(...opciones.map(texto => new Option(texto, texto)));
   }
