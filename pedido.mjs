@@ -111,9 +111,10 @@ function actualizar() {
     }
     if (foto) partes.push('Acabado: ' + $('acabado').value);
     partes.push('Entrega: ' + $('entrega').value);
-    if (foto && medida === '10 × 15 cm' && Number.isInteger(cantidad) && cantidad >= 1 && cantidad <= 20) {
-      const unitario = cantidad === 1 ? 5 : cantidad <= 5 ? 4 : cantidad <= 10 ? 3.5 : 3;
-      partes.push('Subtotal de impresión: S/ ' + (unitario * cantidad).toFixed(2));
+    if (foto) {
+      const unitario = importeFoto(medidaFoto, cantidad);
+      if (unitario !== null) partes.push('Precio por foto: ' + soles(unitario), 'Subtotal de impresión: ' + soles(unitario * cantidad));
+      else partes.push('Precio de impresión: confirmar por WhatsApp.');
     }
   }
   if ($('nota').value.trim()) partes.push('Detalles: ' + $('nota').value.trim());
