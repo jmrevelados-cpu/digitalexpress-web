@@ -1,24 +1,23 @@
 const $ = id => document.getElementById(id);
 const controles = $('pedido-form');
 const medidasFoto = ["9x12","10x15","13x18","15x15","15x20","15x25","15x30","15x45","20x20","20x25","20x30","20x35","25x25","25x30","25x35","25x38","25x40","25x45","25x50","25x55","25x60","30x30","30x40","30x45","30x50","30x60","40x50","40x60","50x60","50x70","50x80","50x90","60x80","60x90","70x100","80x100","90x100","100x100","100x120"].map(m => m.replace('x', ' × ') + ' cm');
-const modelosMarco = ["Blanco esencial","Premium cuadrado","Moldura natural","Moldura marrón","Moldura negra","Moldura dorada"];
 const archivosMarco = ["ChatGPT Image 2 jun 2026, 11_40_28.png","ChatGPT Image 5 jun 2026, 10_07_16.png","ChatGPT Image 5 jun 2026, 10_11_28.png","ChatGPT Image 8 may 2026, 13_50_04.png","ChatGPT Image 8 may 2026, 16_18_49.png","ChatGPT Image 8 may 2026, 17_44_10.png","ChatGPT Image 8 may 2026, 18_19_18.png"];
-const coloresMarco = ["Blanco","Gris / plateado","Madera natural","Marrón","Negro","Dorado"];
 const medidasBase = ['10 × 15 cm','13 × 18 cm','15 × 20 cm','20 × 25 cm'];
-const opcionesMarco = [
-  { colores: ['Blanco'], medidas: [...medidasBase,'20 × 30 cm','30 × 40 cm'], fichas:[0] },
-  { colores: coloresMarco, medidas: [10,15,20,25,30].map(n => n + ' × ' + n + ' cm'), fichas:[1,2] },
-  ...coloresMarco.slice(2).map((color,i) => ({colores:[color],medidas:medidasBase,fichas:[i+3]})),
-];
+const opcionesMarco = {
+  Blanco: { medidas: [...medidasBase,'20 × 30 cm','30 × 40 cm'], fichas:[0] },
+  Marrón: { medidas: medidasBase, fichas:[4] },
+  Negro: { medidas: medidasBase, fichas:[5] },
+  Plateado: { medidas: [10,15,20,25,30].map(n => n + ' × ' + n + ' cm'), fichas:[1,2] },
+  Dorado: { medidas: medidasBase, fichas:[6] },
+  'Madera natural': { medidas: medidasBase, fichas:[3] },
+};
 const fotosLocales = new Map();
 const preciosCuadro = {"9 × 12 cm":20,"10 × 10 cm":20,"10 × 15 cm":25,"10 × 20 cm":28,"13 × 18 cm":30,"15 × 15 cm":33,"15 × 20 cm":35,"20 × 20 cm":37,"20 × 25 cm":40,"20 × 30 cm":45,"20 × 40 cm":47,"25 × 35 cm":65,"30 × 30 cm":55,"30 × 40 cm":80,"30 × 45 cm":85,"40 × 50 cm":110,"40 × 60 cm":140,"50 × 60 cm":180};
 function presentarMarco() {
   const selector = $('coleccion-marco');
-  const modelo = opcionesMarco[selector.selectedIndex];
+  const modelo = opcionesMarco[selector.value];
   if ($('galeria-marco').dataset.modelo === selector.value) return;
   $('galeria-marco').dataset.modelo = selector.value;
-  $('color-marco').replaceChildren(...modelo.colores.map(s => new Option(s,s)));
-  $('color-marco').disabled = modelo.colores.length === 1;
   $('medida').replaceChildren(...['Por definir',...modelo.medidas,'Otra medida'].map(s => new Option(s,s)));
   const otras = document.createElement('optgroup');
   otras.label = 'Otras medidas con precio · confirmar disponibilidad';
@@ -67,7 +66,6 @@ function actualizar() {
   const marco = categoria === 'Cuadros de madera';
   $('etiqueta-medida').textContent = marco ? 'Tamaño del marco' : foto ? 'Tamaño de la foto' : 'Tamaño del producto';
   $('etiqueta-cantidad').textContent = marco ? 'Cantidad de marcos' : foto ? 'Cantidad de fotos' : 'Cantidad';
-  if (marco) $('color-label').hidden = $('color-marco').options.length === 1;
   $('acabado-label').hidden = !(foto || combinado);
   const medidaMarco = medida === 'Otra medida' ? $('especial').value.trim().replace(/^(\d+)\s*[x×]\s*(\d+)\s*(?:cm)?$/i,'$1 × $2 cm') : medida;
   const medidaFoto = personalizado ? ($('medida-combo').value || medidaMarco) : medidaMarco;
@@ -89,7 +87,7 @@ function actualizar() {
     if ($('modelo').value.trim()) partes.push('Modelo: ' + $('modelo').value.trim());
     partes.push('Medida: ' + (medida === 'Otra medida' ? $('especial').value.trim() || 'Por definir' : medida));
     partes.push('Cantidad: ' + ($('cantidad').value || 'Por definir'));
-    if (categoria === 'Cuadros de madera') partes.push('Modelo: ' + $('coleccion-marco').value, 'Color del marco: ' + $('color-marco').value);
+    if (categoria === 'Cuadros de madera') partes.push('Color del marco: ' + $('coleccion-marco').value);
     if (categoria === 'Cuadros de madera') {
       const clave = medida === 'Otra medida' ? $('especial').value.trim().match(/^(\d+)\s*[x×]\s*(\d+)\s*(?:cm)?$/i) : null;
       const medidaPrecio = clave ? clave[1] + ' × ' + clave[2] + ' cm' : medida;
@@ -97,7 +95,7 @@ function actualizar() {
       if (precio) {
         partes.push('Precio por marco: S/ ' + precio.toFixed(2));
         if (Number.isInteger(cantidad) && cantidad >= 1 && cantidad <= 99999) partes.push('Subtotal de marcos: S/ ' + (cantidad * precio).toFixed(2));
-        if (!opcionesMarco[$('coleccion-marco').selectedIndex].medidas.includes(medidaPrecio)) partes.push('Disponibilidad de esta medida: confirmar con la sede.');
+        if (!opcionesMarco[$('coleccion-marco').value].medidas.includes(medidaPrecio)) partes.push('Disponibilidad de esta medida: confirmar con la sede.');
       } else {
         partes.push('Precio del marco: cotizar por WhatsApp.');
       }
