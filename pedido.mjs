@@ -38,6 +38,16 @@ function presentarMarco() {
   }
 }
 
+const baseFoto = {"10x15":500,"13x18":700,"15x15":600,"15x20":800,"15x25":1200,"15x30":1500,"15x45":2300,"20x20":1300,"20x25":1500,"20x30":1800,"25x25":2300,"25x30":2500,"25x35":2700,"25x38":3000,"25x40":3500,"25x45":4000,"25x50":4500,"25x55":5000,"25x60":5500,"30x30":3000,"30x40":3500,"30x45":3700,"30x50":4000,"30x60":5000,"40x50":5000,"40x60":6000,"50x60":7000,"50x70":8500,"50x80":9600,"50x90":10800,"60x80":11600,"60x90":13000,"70x100":17000,"80x100":19200,"90x100":21600,"100x100":24000,"100x120":29000};
+const tramosFoto = {"5x7":[[1,1,500],[2,5,400],[6,10,350],[11,20,300],[21,30,250],[31,50,200],[51,100,150],[101,150,130],[151,200,120],[201,250,110],[251,500,100],[501,750,95],[751,1000,90],[1000,null,85]],"10x15":[[1,1,500],[2,5,400],[6,10,350],[11,20,300],[21,30,250],[31,50,200],[51,100,150],[101,150,130],[151,200,120],[201,250,110],[251,500,100],[501,750,95],[751,1000,90],[1000,null,85]],"13x18":[[4,10,550],[11,20,450],[21,30,350],[31,50,250],[51,null,200]],"15x20":[[4,10,700],[11,20,600],[21,30,500],[31,null,400]],"20x25":[[4,10,1300],[11,30,1200],[31,100,1100],[101,null,1000]],"20x30":[[11,30,1500],[31,100,1400],[101,null,1300]]};
+function importeFoto(medida, cantidad) {
+  const clave = medida.replace(/ cm$/, '').replace(' × ', 'x');
+  if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 99999) return null;
+  const filas = (tramosFoto[clave] || []).filter(([min,max]) => cantidad >= min && (max === null || cantidad <= max));
+  if (filas.length === 1) return filas[0][2];
+  return cantidad === 1 ? baseFoto[clave] ?? null : null;
+}
+const soles = centimos => 'S/ ' + (centimos / 100).toFixed(2);
 const conBrillo = new Set(['9 × 12 cm', '10 × 15 cm', '13 × 18 cm']);
 let categoria = '';
 
@@ -48,9 +58,15 @@ function actualizar() {
   if (categoria === 'Cuadros de madera') presentarMarco();
   const medida = $('medida').value;
   $('medida-libre').hidden = ayuda || medida !== 'Otra medida';
-  if (foto) {
-    const consultable = medida === 'Por definir';
-    const opciones = consultable ? ['Por definir'] : conBrillo.has(medida) ? ['Mate', 'Brillo'] : ['Mate'];
+  const combinado = categoria === 'Cuadros de madera' && $('tipo-combo').value === 'combo';
+  $('datos-combo').hidden = !combinado;
+  $('cantidad-combo').disabled = !combinado;
+  $('acabado-label').hidden = !(foto || combinado);
+  const medidaMarco = medida === 'Otra medida' ? $('especial').value.trim().replace(/^(\d+)\s*[x×]\s*(\d+)\s*(?:cm)?$/i,'$1 × $2 cm') : medida;
+  const medidaFoto = combinado ? ($('medida-combo').value || medidaMarco) : medidaMarco;
+  if (foto || combinado) {
+    const consultable = !medidaFoto || medidaFoto === 'Por definir';
+    const opciones = consultable ? ['Por definir'] : conBrillo.has(medidaFoto) ? ['Mate', 'Brillo'] : ['Mate'];
     const selector = $('acabado');
     if ([...selector.options].map(o => o.value).join('|') !== opciones.join('|')) {
       const anterior = selector.value;
@@ -77,6 +93,15 @@ function actualizar() {
         if (!opcionesMarco[$('coleccion-marco').selectedIndex].medidas.includes(medidaPrecio)) partes.push('Disponibilidad de esta medida: confirmar con la sede.');
       } else {
         partes.push('Precio del marco: cotizar por WhatsApp.');
+      }
+      if (combinado) {
+        const copias = $('cantidad-combo').value === '' ? cantidad : Number($('cantidad-combo').value);
+        const unitario = importeFoto(medidaFoto, copias);
+        partes.push('Impresión: ' + copias + ' foto(s) · ' + (medidaFoto || 'Por definir') + ' · ' + $('acabado').value);
+        if (unitario !== null) partes.push('Precio por foto: ' + soles(unitario), 'Subtotal de fotos: ' + soles(unitario * copias));
+        else partes.push('Precio de impresión: confirmar por WhatsApp.');
+        if (precio && unitario !== null && Number.isInteger(cantidad) && cantidad >= 1 && cantidad <= 99999) partes.push('Total de marcos + fotos: ' + soles(precio * 100 * cantidad + unitario * copias));
+        else partes.push('Total combinado: pendiente de cotización.');
       }
     }
     if (foto) partes.push('Acabado: ' + $('acabado').value);
@@ -122,6 +147,7 @@ function elegir(nombre) {
   $('titulo').focus({preventScroll:true});
   $('pedido').scrollIntoView({behavior:'smooth'});
 }
+$('medida-combo').append(...medidasFoto.map(texto => new Option(texto,texto)));
 document.querySelectorAll('[data-cat]').forEach(boton => boton.addEventListener('click', () =>
   elegir(boton.dataset.cat === 'Nuestros trabajos' ? 'Ayuda' : boton.dataset.cat)));
 $('chispa').onclick = () => { $('chat').hidden = !$('chat').hidden; };
