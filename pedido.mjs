@@ -50,7 +50,18 @@ const soles = centimos => 'S/ ' + (centimos / 100).toFixed(2);
 const conBrillo = new Set(['9 × 12 cm', '10 × 15 cm', '13 × 18 cm']);
 let categoria = '';
 
+const portadas = {"Impresión de fotos":["Elige la medida y el acabado de tus copias.","--sheet:var(--s0);--x:0%;--y:0%"],"Álbumes":["Reúne tus mejores fotos en un álbum.","--sheet:var(--s0);--x:50%;--y:0%"],"Cuadros de madera":["Elige tu marco con o sin foto impresa.","--sheet:var(--s0);--x:100%;--y:0%"],"Cuadros con collage":["Combina varias fotos en un solo cuadro.","--sheet:var(--s0);--x:0%;--y:100%"],"Cuadros con paspartú":["Destaca tu foto con un margen interior.","--sheet:var(--s0);--x:50%;--y:100%"],"Cuadros de firmas":["Guarda los mensajes de tus invitados.","--sheet:var(--s0);--x:100%;--y:100%"],"Personalizados":["Elige el regalo que quieres personalizar.","--sheet:var(--s1);--x:100%;--y:100%"]};
 function actualizar() {
+  const ficha = portadas[categoria];
+  const portada = $('portada');
+  portada.hidden = !ficha;
+  $('descripcion').textContent = ficha ? ficha[0] : 'Cuéntanos qué tienes en mente.';
+  if (ficha) portada.style.cssText = ficha[1];
+  if (categoria === 'Personalizados') {
+    const indice = $('regalo').selectedIndex;
+    portada.style.setProperty('--x', indice % 3 * 50 + '%');
+    portada.style.setProperty('--y', indice < 3 ? '0%' : '100%');
+  }
   const ayuda = categoria === 'Ayuda';
   const foto = categoria === 'Impresión de fotos';
   const sede = $('sede').selectedOptions[0].text;
@@ -83,7 +94,8 @@ function actualizar() {
   const cantidad = Number($('cantidad').value);
   const partes = [ayuda ? 'Hola, Digital Express. Necesito orientación para elegir un producto.' : 'Hola, Digital Express. Quiero hacer un pedido.', 'Sede: ' + sede];
   if (!ayuda) {
-    partes.push('Producto: ' + categoria);
+    partes.push('Producto: ' + (categoria === 'Personalizados' ? $('regalo').value : categoria));
+    if (!foto && !marco) partes.push('Precio: cotizar por WhatsApp.');
     if ($('modelo').value.trim()) partes.push('Modelo: ' + $('modelo').value.trim());
     partes.push('Medida: ' + (medida === 'Otra medida' ? $('especial').value.trim() || 'Por definir' : medida));
     partes.push('Cantidad: ' + ($('cantidad').value || 'Por definir'));
@@ -142,7 +154,8 @@ function elegir(nombre) {
     const marco = nombre === 'Cuadros de madera';
     $('modelos-marco').hidden = !marco;
     delete $('galeria-marco').dataset.modelo;
-    $('modelo').parentElement.hidden = foto || marco;
+    $('modelo').parentElement.hidden = true;
+    $('tipo-regalo').hidden = nombre !== 'Personalizados';
     const medidas = foto ? medidasFoto : [];
     const opciones = ['Por definir', ...medidas, 'Otra medida'];
     $('medida').replaceChildren(...opciones.map(texto => new Option(texto, texto)));
