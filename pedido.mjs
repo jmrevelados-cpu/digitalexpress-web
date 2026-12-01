@@ -50,6 +50,21 @@ const soles = centimos => 'S/ ' + (centimos / 100).toFixed(2);
 const conBrillo = new Set(['9 × 12 cm', '10 × 15 cm', '13 × 18 cm']);
 let categoria = '';
 
+const albumes = {
+  'Premium de lino': { capacidades: [200], colores: ['Azul acero','Marrón claro','Beige','Gris','Negro','Rojo fresa','Naranja maíz','Rosado bebé','Blanco','Celeste bebé'], imagen:'var(--premium)' },
+  'Clásico de tapa dura': { capacidades: [100,200,402,504], colores: ['Beige','Marrón','Guinda','Azul'], imagen:'var(--clasico)' }
+};
+function presentarAlbum() {
+  const nombre = $('album-modelo').value;
+  const modelo = albumes[nombre];
+  if ($('album-capacidad').dataset.modelo !== nombre) {
+    $('album-capacidad').replaceChildren(...modelo.capacidades.map(n => new Option(n + ' fotos', n)));
+    $('album-capacidad').disabled = modelo.capacidades.length === 1;
+    $('album-color').replaceChildren(...['Por definir', ...modelo.colores].map(c => new Option(c, c)));
+    $('album-capacidad').dataset.modelo = nombre;
+  }
+  $('portada').style.backgroundImage = modelo.imagen;
+}
 const portadas = {"Impresión de fotos":["Elige la medida y el acabado de tus copias.","--sheet:var(--s0);--x:0%;--y:0%"],"Álbumes":["Reúne tus mejores fotos en un álbum.","--sheet:var(--s0);--x:50%;--y:0%"],"Cuadros de madera":["Elige tu marco con o sin foto impresa.","--sheet:var(--s0);--x:100%;--y:0%"],"Cuadros con collage":["Combina varias fotos en un solo cuadro.","--sheet:var(--s0);--x:0%;--y:100%"],"Cuadros con paspartú":["Destaca tu foto con un margen interior.","--sheet:var(--s0);--x:50%;--y:100%"],"Cuadros de firmas":["Guarda los mensajes de tus invitados.","--sheet:var(--s0);--x:100%;--y:100%"],"Personalizados":["Elige el regalo que quieres personalizar.","--sheet:var(--s1);--x:100%;--y:100%"]};
 function actualizar() {
   const ficha = portadas[categoria];
@@ -57,6 +72,12 @@ function actualizar() {
   portada.hidden = !ficha;
   $('descripcion').textContent = ficha ? ficha[0] : 'Cuéntanos qué tienes en mente.';
   if (ficha) portada.style.cssText = ficha[1];
+  const album = categoria === 'Álbumes';
+  portada.classList.toggle('album', album);
+  $('album-opciones').hidden = !album;
+  $('medida').parentElement.hidden = album;
+  $('abrir-wa').textContent = album ? 'Cotizar álbum por WhatsApp' : 'Continuar en WhatsApp';
+  if (album) presentarAlbum();
   if (categoria === 'Personalizados') {
     const indice = $('regalo').selectedIndex;
     portada.style.setProperty('--x', indice % 3 * 50 + '%');
@@ -76,7 +97,7 @@ function actualizar() {
   $('personalizar').querySelector('p').hidden = personalizado;
   const marco = categoria === 'Cuadros de madera';
   $('etiqueta-medida').textContent = marco ? 'Tamaño del marco' : foto ? 'Tamaño de la foto' : 'Tamaño del producto';
-  $('etiqueta-cantidad').textContent = marco ? 'Cantidad de marcos' : foto ? 'Cantidad de fotos' : 'Cantidad';
+  $('etiqueta-cantidad').textContent = marco ? 'Cantidad de marcos' : foto ? 'Cantidad de fotos' : album ? 'Cantidad de álbumes' : 'Cantidad';
   $('acabado-label').hidden = !(foto || combinado);
   const medidaMarco = medida === 'Otra medida' ? $('especial').value.trim().replace(/^(\d+)\s*[x×]\s*(\d+)\s*(?:cm)?$/i,'$1 × $2 cm') : medida;
   const medidaFoto = personalizado ? ($('medida-combo').value || medidaMarco) : medidaMarco;
@@ -97,7 +118,8 @@ function actualizar() {
     partes.push('Producto: ' + (categoria === 'Personalizados' ? $('regalo').value : categoria));
     if (!foto && !marco) partes.push('Precio: cotizar por WhatsApp.');
     if ($('modelo').value.trim()) partes.push('Modelo: ' + $('modelo').value.trim());
-    partes.push('Medida: ' + (medida === 'Otra medida' ? $('especial').value.trim() || 'Por definir' : medida));
+    if (album) partes.push('Modelo: ' + $('album-modelo').value, 'Capacidad: ' + $('album-capacidad').value + ' fotos de 10 × 15 cm', 'Color: ' + $('album-color').value);
+    else partes.push('Medida: ' + (medida === 'Otra medida' ? $('especial').value.trim() || 'Por definir' : medida));
     partes.push('Cantidad: ' + ($('cantidad').value || 'Por definir'));
     if (categoria === 'Cuadros de madera') partes.push('Color del marco: ' + $('coleccion-marco').value);
     if (categoria === 'Cuadros de madera') {
