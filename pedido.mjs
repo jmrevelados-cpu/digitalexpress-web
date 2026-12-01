@@ -59,11 +59,18 @@ function actualizar() {
   const medida = $('medida').value;
   $('medida-libre').hidden = ayuda || medida !== 'Otra medida';
   const combinado = categoria === 'Cuadros de madera' && $('tipo-combo').value === 'combo';
-  $('datos-combo').hidden = !combinado;
-  $('cantidad-combo').disabled = !combinado;
+  $('personalizar').hidden = !combinado;
+  const personalizado = combinado && $('ajustar-fotos').checked;
+  $('datos-combo').hidden = !personalizado;
+  $('cantidad-combo').disabled = !personalizado;
+  $('personalizar').querySelector('p').hidden = personalizado;
+  const marco = categoria === 'Cuadros de madera';
+  $('etiqueta-medida').textContent = marco ? 'Tamaño del marco' : foto ? 'Tamaño de la foto' : 'Tamaño del producto';
+  $('etiqueta-cantidad').textContent = marco ? 'Cantidad de marcos' : foto ? 'Cantidad de fotos' : 'Cantidad';
+  if (marco) $('color-label').hidden = $('color-marco').options.length === 1;
   $('acabado-label').hidden = !(foto || combinado);
   const medidaMarco = medida === 'Otra medida' ? $('especial').value.trim().replace(/^(\d+)\s*[x×]\s*(\d+)\s*(?:cm)?$/i,'$1 × $2 cm') : medida;
-  const medidaFoto = combinado ? ($('medida-combo').value || medidaMarco) : medidaMarco;
+  const medidaFoto = personalizado ? ($('medida-combo').value || medidaMarco) : medidaMarco;
   if (foto || combinado) {
     const consultable = !medidaFoto || medidaFoto === 'Por definir';
     const opciones = consultable ? ['Por definir'] : conBrillo.has(medidaFoto) ? ['Mate', 'Brillo'] : ['Mate'];
@@ -95,7 +102,7 @@ function actualizar() {
         partes.push('Precio del marco: cotizar por WhatsApp.');
       }
       if (combinado) {
-        const copias = $('cantidad-combo').value === '' ? cantidad : Number($('cantidad-combo').value);
+        const copias = !personalizado || $('cantidad-combo').value === '' ? cantidad : Number($('cantidad-combo').value);
         const unitario = importeFoto(medidaFoto, copias);
         partes.push('Impresión: ' + copias + ' foto(s) · ' + (medidaFoto || 'Por definir') + ' · ' + $('acabado').value);
         if (unitario !== null) partes.push('Precio por foto: ' + soles(unitario), 'Subtotal de fotos: ' + soles(unitario * copias));
