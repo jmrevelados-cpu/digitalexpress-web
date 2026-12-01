@@ -11,6 +11,7 @@ const opcionesMarco = [
   ...coloresMarco.slice(2).map((color,i) => ({colores:[color],medidas:medidasBase,fichas:[i+3]})),
 ];
 const fotosLocales = new Map();
+const preciosCuadro = {"9 × 12 cm":20,"10 × 10 cm":20,"10 × 15 cm":25,"10 × 20 cm":28,"13 × 18 cm":30,"15 × 15 cm":33,"15 × 20 cm":35,"20 × 20 cm":37,"20 × 25 cm":40,"20 × 30 cm":45,"20 × 40 cm":47,"25 × 35 cm":65,"30 × 30 cm":55,"30 × 40 cm":80,"30 × 45 cm":85,"40 × 50 cm":110,"40 × 60 cm":140,"50 × 60 cm":180};
 function presentarMarco() {
   const selector = $('coleccion-marco');
   const modelo = opcionesMarco[selector.selectedIndex];
@@ -19,6 +20,12 @@ function presentarMarco() {
   $('color-marco').replaceChildren(...modelo.colores.map(s => new Option(s,s)));
   $('color-marco').disabled = modelo.colores.length === 1;
   $('medida').replaceChildren(...['Por definir',...modelo.medidas,'Otra medida'].map(s => new Option(s,s)));
+  const otras = document.createElement('optgroup');
+  otras.label = 'Otras medidas con precio · confirmar disponibilidad';
+  for (const medida of Object.keys(preciosCuadro)) {
+    if (!modelo.medidas.includes(medida)) otras.append(new Option(medida, medida));
+  }
+  $('medida').append(otras);
   $('galeria-marco').replaceChildren();
   for (const indice of modelo.fichas) {
     const foto = document.createElement('img');
@@ -60,6 +67,18 @@ function actualizar() {
     partes.push('Medida: ' + (medida === 'Otra medida' ? $('especial').value.trim() || 'Por definir' : medida));
     partes.push('Cantidad: ' + ($('cantidad').value || 'Por definir'));
     if (categoria === 'Cuadros de madera') partes.push('Modelo: ' + $('coleccion-marco').value, 'Color del marco: ' + $('color-marco').value);
+    if (categoria === 'Cuadros de madera') {
+      const clave = medida === 'Otra medida' ? $('especial').value.trim().match(/^(\d+)\s*[x×]\s*(\d+)\s*(?:cm)?$/i) : null;
+      const medidaPrecio = clave ? clave[1] + ' × ' + clave[2] + ' cm' : medida;
+      const precio = preciosCuadro[medidaPrecio];
+      if (precio) {
+        partes.push('Precio por marco: S/ ' + precio.toFixed(2));
+        if (Number.isInteger(cantidad) && cantidad >= 1 && cantidad <= 99999) partes.push('Subtotal de marcos: S/ ' + (cantidad * precio).toFixed(2));
+        if (!opcionesMarco[$('coleccion-marco').selectedIndex].medidas.includes(medidaPrecio)) partes.push('Disponibilidad de esta medida: confirmar con la sede.');
+      } else {
+        partes.push('Precio del marco: cotizar por WhatsApp.');
+      }
+    }
     if (foto) partes.push('Acabado: ' + $('acabado').value);
     partes.push('Entrega: ' + $('entrega').value);
     if (foto && medida === '10 × 15 cm' && Number.isInteger(cantidad) && cantidad >= 1 && cantidad <= 20) {
