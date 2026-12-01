@@ -1,0 +1,38 @@
+
+#pedido-form:not([hidden]) { display: grid; gap: 1rem; max-width: 32rem; }
+#pedido-form label { display: grid; gap: .4rem; font-weight: 650; }
+#pedido-form input { font: inherit; max-width: 100%; min-width: 0; }
+#pedido-form input[type="email"] { border: 1px solid #d6d0c5; border-radius: 12px; padding: 12px; }
+#pedido-form output { font-weight: 700; }
+#pedido-form button { justify-self: start; }
+#pedido-form button:disabled { opacity: .55; cursor: default; }
+#pedido-contacto:not([hidden]) { display: inline-block; color: #38302a; }
+
+/* Keep each surface and its text legible in dark browser previews. */
+:root { color-scheme: only light; }
+html, body, main, footer { background-color: #f6f1e8 !important; color: #28231f !important; }
+body { min-height: 100vh; }
+main { background-image: radial-gradient(ellipse at top right, #fffaf2, transparent 65%); }
+header, .panel, #chat, .tile, .tiletext { background-color: #fff !important; color: #28231f !important; }
+h1, h2, h3, .tiletext b, .tiletext em, #chat h3, label, output { color: #28231f !important; }
+.lead, .tiletext small, footer, .panel p { color: #534b43 !important; }
+.eyebrow { color: #715233 !important; }
+button.action, #chat button, input, select, option {
+  background-color: #fff !important;
+  color: #28231f !important;
+  -webkit-text-fill-color: #28231f;
+}
+header a, .cta { background-color: #28231f !important; color: #fff !important; -webkit-text-fill-color: #fff; }
+.tiletext { -webkit-text-fill-color: currentColor; }
+#chat[hidden], #pedido[hidden], #detail[hidden] { display: none !important; }
+#chat { max-height: calc(100vh - 100px); overflow-y: auto; }
+:focus-visible { outline: 3px solid #875823; outline-offset: 3px; }
+
+#pedido label { display:grid;gap:.35rem;font-weight:650 }
+#pedido input,#pedido textarea,#pedido select {font:inherit;padding:.7rem;border:1px solid #b9afa2;border-radius:10px;width:100%;box-sizing:border-box}
+#pedido fieldset {border:0;padding:0;margin:0;display:grid;gap:.9rem}
+#pedido fieldset[hidden]{display:none}
+#pedido pre {white-space:pre-wrap;font:inherit;background:#f6f1e8;color:#28231f;padding:1rem;border-radius:10px}
+#ayuda {color:#382d25;background:#fff;border:1px solid #74634d;margin:8px 0}
+
+#pedido [hidden]{display:none!important}
