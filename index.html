@@ -45,7 +45,7 @@ header a, .cta { background-color: #28231f !important; color: #fff !important; -
 <label id="medida-libre">Medida deseada<input id="especial" maxlength="60" placeholder="Ej. 30 × 40 cm"></label>
 
 <label><span id="etiqueta-cantidad">Cantidad</span><input id="cantidad" type="number" min="1" max="99999" step="1" value="1" required></label>
-<div id="personalizar" hidden><p>Una foto por marco, del mismo tamaño.</p><label style="display:flex;align-items:center;gap:.55rem"><input style="width:auto" type="checkbox" id="ajustar-fotos"> Cambiar tamaño o cantidad de fotos</label></div><div id="datos-combo" hidden><label>Tamaño de la foto<select id="medida-combo"><option value="">Igual al marco</option></select></label>
+<div id="marco-en-impresion" hidden><label style="display:flex;align-items:center;gap:.55rem"><input id="sumar-marco" type="checkbox" style="width:auto"> Agregar un marco para una de mis fotos</label><label id="color-adicional-label" hidden>Color del marco<select id="color-adicional"></select></label></div><div id="personalizar" hidden><p>Una foto por marco, del mismo tamaño.</p><label style="display:flex;align-items:center;gap:.55rem"><input style="width:auto" type="checkbox" id="ajustar-fotos"> Cambiar tamaño o cantidad de fotos</label></div><div id="datos-combo" hidden><label>Tamaño de la foto<select id="medida-combo"><option value="">Igual al marco</option></select></label>
 <label>Cantidad de fotos<input id="cantidad-combo" type="number" min="1" max="99999" step="1" placeholder="Una por marco"></label></div><label id="acabado-label">Acabado de impresión<select id="acabado"><option>Por definir</option><option>Mate</option><option>Brillo</option></select><small>Brillo o mate en 9 × 12, 10 × 15 y 13 × 18 cm. Las demás medidas se imprimen en mate.</small></label>
 </fieldset>
 <label>Sede que te atenderá<select id="sede"><option value="51968241599">Primavera</option><option value="51968229804">Monte Grande</option><option value="51962292116">Chorrillos</option></select></label>
@@ -177,6 +177,9 @@ function actualizar() {
   }
   const ayuda = categoria === 'Ayuda';
   const foto = categoria === 'Impresión de fotos';
+  $('marco-en-impresion').hidden = !foto;
+  const sumarMarco = foto && $('sumar-marco').checked;
+  $('color-adicional-label').hidden = !sumarMarco;
   const sede = $('sede').selectedOptions[0].text;
   if (categoria === 'Cuadros de madera') presentarMarco();
   const medida = $('medida').value;
@@ -242,6 +245,14 @@ function actualizar() {
       const unitario = importeFoto(medidaFoto, cantidad);
       if (unitario !== null) partes.push('Precio por foto: ' + soles(unitario), 'Subtotal de impresión: ' + soles(unitario * cantidad));
       else partes.push('Precio de impresión: confirmar por WhatsApp.');
+      if (sumarMarco) {
+        const color = $('color-adicional').value;
+        const precio = preciosCuadro[medidaFoto];
+        partes.push('Marco adicional: 1 · ' + color + ' · ' + (medidaFoto || 'Por definir'));
+        if (precio) partes.push('Precio del marco: ' + soles(precio * 100));
+        if (!opcionesMarco[color].medidas.includes(medidaFoto)) partes.push('La sede confirmará la disponibilidad del marco.');
+        partes.push(precio && unitario !== null ? 'Total de fotos + marco: ' + soles(unitario * cantidad + precio * 100) : 'Total de fotos + marco: cotizar por WhatsApp.');
+      }
     }
   }
   if ($('nota').value.trim()) partes.push('Detalles: ' + $('nota').value.trim());
@@ -254,7 +265,9 @@ function actualizar() {
 
 function elegir(nombre) {
   if (nombre !== categoria) {
+    const sedeElegida = $('sede').value;
     controles.reset();
+    $('sede').value = sedeElegida;
     delete $('collage-disenos').dataset.fotos;
     categoria = nombre;
     const ayuda = nombre === 'Ayuda';
@@ -281,6 +294,11 @@ function elegir(nombre) {
   actualizar();
   $('titulo').focus({preventScroll:true});
   $('pedido').scrollIntoView({behavior:'smooth'});
+}
+$('color-adicional').replaceChildren(...Object.keys(opcionesMarco).map(color => new Option(color, color)));
+const sedeInicial = new URLSearchParams(location.search).get('sede');
+for (const opcion of $('sede').options) {
+  if (opcion.text.toLowerCase().replace(/ /g, '-') === sedeInicial) $('sede').value = opcion.value;
 }
 $('medida-combo').append(...medidasFoto.map(texto => new Option(texto,texto)));
 document.querySelectorAll('[data-cat]').forEach(boton => boton.addEventListener('click', () =>
