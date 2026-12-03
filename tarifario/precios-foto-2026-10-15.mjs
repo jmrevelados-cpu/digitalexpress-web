@@ -246,6 +246,7 @@ export default {
       "label": "Desde 5x7 cm hasta 10x15 cm",
       "sizes": [
         "5x7",
+        "9x12",
         "10x15"
       ],
       "rows": [
@@ -538,7 +539,7 @@ export default {
     },
     {
       "id": "medidas-intermedias",
-      "description": "El grupo pequeño dice desde 5x7 hasta 10x15; solo se habilitan los extremos explícitos hasta confirmar otras medidas.",
+      "description": "El grupo pequeño dice desde 5x7 hasta 10x15; el negocio confirmó también 9x12 con la tarifa completa de 10x15. Otras medidas intermedias requieren confirmación.",
       "blocksAutomaticQuote": true
     },
     {
