@@ -520,6 +520,12 @@ export default {
       ],
       "rows": [
         {
+          "id": "20x25-base",
+          "min": 1,
+          "max": 10,
+          "priceCents": 1500
+        },
+        {
           "id": "20x25-2",
           "min": 11,
           "max": 30,
@@ -546,6 +552,12 @@ export default {
         "20x30"
       ],
       "rows": [
+        {
+          "id": "20x30-base",
+          "min": 1,
+          "max": 10,
+          "priceCents": 1800
+        },
         {
           "id": "20x30-1",
           "min": 11,
@@ -629,11 +641,6 @@ export default {
       "id": "promociones-jumbo",
       "description": "Confirmar qué tamaño es Jumbo, si la ampliación es regalo y la vigencia/condiciones.",
       "blocksAutomaticPromotion": true
-    },
-    {
-      "id": "cantidades-no-publicadas",
-      "description": "Pendiente confirmar 2–10 fotos de 20x25 y 20x30.",
-      "blocksAutomaticQuote": true
     },
     {
       "id": "medidas-intermedias",
