@@ -243,9 +243,8 @@ export default {
   "quantityGroups": [
     {
       "id": "pequenas",
-      "label": "Desde 5x7 cm hasta 10x15 cm",
+      "label": "9x12 y 10x15 cm",
       "sizes": [
-        "5x7",
         "9x12",
         "10x15"
       ],
@@ -325,11 +324,104 @@ export default {
         {
           "id": "pequenas-13",
           "min": 751,
-          "max": 1000,
+          "max": 999,
           "priceCents": 90
         },
         {
           "id": "pequenas-14",
+          "min": 1000,
+          "max": null,
+          "priceCents": 85
+        }
+      ]
+    },
+    {
+      "id": "5x7",
+      "label": "5x7 cm",
+      "sizes": [
+        "5x7"
+      ],
+      "rows": [
+        {
+          "id": "5x7-1",
+          "min": 1,
+          "max": 1,
+          "priceCents": 500
+        },
+        {
+          "id": "5x7-2",
+          "min": 2,
+          "max": 5,
+          "priceCents": 400
+        },
+        {
+          "id": "5x7-3",
+          "min": 6,
+          "max": 10,
+          "priceCents": 350
+        },
+        {
+          "id": "5x7-4",
+          "min": 11,
+          "max": 20,
+          "priceCents": 300
+        },
+        {
+          "id": "5x7-5",
+          "min": 21,
+          "max": 30,
+          "priceCents": 250
+        },
+        {
+          "id": "5x7-6",
+          "min": 31,
+          "max": 50,
+          "priceCents": 200
+        },
+        {
+          "id": "5x7-7",
+          "min": 51,
+          "max": 100,
+          "priceCents": 150
+        },
+        {
+          "id": "5x7-8",
+          "min": 101,
+          "max": 150,
+          "priceCents": 130
+        },
+        {
+          "id": "5x7-9",
+          "min": 151,
+          "max": 200,
+          "priceCents": 120
+        },
+        {
+          "id": "5x7-10",
+          "min": 201,
+          "max": 250,
+          "priceCents": 110
+        },
+        {
+          "id": "5x7-11",
+          "min": 251,
+          "max": 500,
+          "priceCents": 100
+        },
+        {
+          "id": "5x7-12",
+          "min": 501,
+          "max": 750,
+          "priceCents": 95
+        },
+        {
+          "id": "5x7-13",
+          "min": 751,
+          "max": 1000,
+          "priceCents": 90
+        },
+        {
+          "id": "5x7-14",
           "min": 1000,
           "max": null,
           "priceCents": 85
@@ -530,7 +622,7 @@ export default {
   "pending": [
     {
       "id": "exactamente-1000",
-      "description": "Se publican 751–1000 a S/ 0,90 y 1000 a más a S/ 0,85. No seleccionar tarifa para exactamente 1000 hasta aclarar.",
+      "description": "Solo 5x7 queda pendiente de confirmar para exactamente 1000 fotos.",
       "blocksAutomaticQuote": true
     },
     {
