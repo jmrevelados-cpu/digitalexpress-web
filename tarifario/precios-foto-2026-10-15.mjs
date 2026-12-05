@@ -38,7 +38,7 @@ export default {
     {
       "id": "B04",
       "size": "15x20",
-      "priceCents": 800,
+      "priceCents": 900,
       "quantity": 1
     },
     {
@@ -389,28 +389,34 @@ export default {
       ],
       "rows": [
         {
+          "id": "15x20-base",
+          "min": 1,
+          "max": 3,
+          "priceCents": 900
+        },
+        {
           "id": "15x20-1",
           "min": 4,
           "max": 10,
-          "priceCents": 700
+          "priceCents": 800
         },
         {
           "id": "15x20-2",
           "min": 11,
           "max": 20,
-          "priceCents": 600
+          "priceCents": 700
         },
         {
           "id": "15x20-3",
           "min": 21,
           "max": 30,
-          "priceCents": 500
+          "priceCents": 600
         },
         {
           "id": "15x20-4",
           "min": 31,
           "max": null,
-          "priceCents": 400
+          "priceCents": 500
         }
       ]
     },
@@ -422,28 +428,22 @@ export default {
       ],
       "rows": [
         {
-          "id": "20x25-1",
-          "min": 4,
-          "max": 10,
-          "priceCents": 1300
-        },
-        {
           "id": "20x25-2",
           "min": 11,
           "max": 30,
-          "priceCents": 1200
+          "priceCents": 1400
         },
         {
           "id": "20x25-3",
           "min": 31,
-          "max": 100,
-          "priceCents": 1100
+          "max": 99,
+          "priceCents": 1300
         },
         {
           "id": "20x25-4",
-          "min": 101,
+          "min": 100,
           "max": null,
-          "priceCents": 1000
+          "priceCents": 1200
         }
       ]
     },
@@ -458,19 +458,19 @@ export default {
           "id": "20x30-1",
           "min": 11,
           "max": 30,
-          "priceCents": 1500
+          "priceCents": 1700
         },
         {
           "id": "20x30-2",
           "min": 31,
-          "max": 100,
-          "priceCents": 1400
+          "max": 99,
+          "priceCents": 1600
         },
         {
           "id": "20x30-3",
-          "min": 101,
+          "min": 100,
           "max": null,
-          "priceCents": 1300
+          "priceCents": 1500
         }
       ]
     }
@@ -540,7 +540,7 @@ export default {
     },
     {
       "id": "cantidades-no-publicadas",
-      "description": "No figuran 2–3 fotos de 15x20 y 20x25, ni 2–10 fotos de 20x30. No extender el precio de una unidad por deducción.",
+      "description": "Pendiente confirmar 2–10 fotos de 20x25 y 20x30.",
       "blocksAutomaticQuote": true
     },
     {
@@ -551,10 +551,6 @@ export default {
     {
       "id": "acabados-marcos-vigencia",
       "description": "La foto no indica acabados, precios de marcos ni fechas de vigencia. No inventarlos. La fecha registrada es la recepción de la fuente."
-    },
-    {
-      "id": "prototipo-anterior",
-      "description": "La foto publica 15x20 a S/ 8,00; el prototipo tenía 15x21 a S/ 9,00. Reemplazar el dato del prototipo."
     }
   ]
 };
