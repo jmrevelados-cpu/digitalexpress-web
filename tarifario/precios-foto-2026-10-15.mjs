@@ -344,34 +344,40 @@ export default {
       ],
       "rows": [
         {
+          "id": "13x18-base",
+          "min": 1,
+          "max": 3,
+          "priceCents": 700
+        },
+        {
           "id": "13x18-1",
           "min": 4,
           "max": 10,
-          "priceCents": 550
+          "priceCents": 600
         },
         {
           "id": "13x18-2",
           "min": 11,
           "max": 20,
-          "priceCents": 450
+          "priceCents": 500
         },
         {
           "id": "13x18-3",
           "min": 21,
           "max": 30,
-          "priceCents": 350
+          "priceCents": 400
         },
         {
           "id": "13x18-4",
           "min": 31,
           "max": 50,
-          "priceCents": 250
+          "priceCents": 350
         },
         {
           "id": "13x18-5",
           "min": 51,
           "max": null,
-          "priceCents": 200
+          "priceCents": 300
         }
       ]
     },
@@ -534,7 +540,7 @@ export default {
     },
     {
       "id": "cantidades-no-publicadas",
-      "description": "No figuran 2–3 fotos de 13x18, 15x20 y 20x25, ni 2–10 fotos de 20x30. No extender el precio de una unidad por deducción.",
+      "description": "No figuran 2–3 fotos de 15x20 y 20x25, ni 2–10 fotos de 20x30. No extender el precio de una unidad por deducción.",
       "blocksAutomaticQuote": true
     },
     {
