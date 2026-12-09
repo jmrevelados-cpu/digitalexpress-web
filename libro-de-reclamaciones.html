@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es-PE"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Libro de Reclamaciones · Digital Express</title>
+<style>*{box-sizing:border-box}body{background:#f7f3ec;color:#31291f;font:1rem/1.5 system-ui;margin:0}main{max-width:46rem;margin:auto;padding:2rem 1rem}fieldset,article{background:white;border:1px solid #d9cfc1;border-radius:12px;padding:1.2rem;margin:1.5rem 0}legend{font-weight:bold}label{display:block;margin:.8rem 0}input,textarea,select,button{font:inherit;padding:.55rem;width:100%}textarea{min-height:6rem}button{background:#55391d;color:white;border:0;border-radius:6px;cursor:pointer}a{color:#65401d}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}@media print{nav,button,form{display:none}}</style>
+<main><nav><a href="/">Volver al catálogo</a></nav><h1>Libro de Reclamaciones</h1><p>DIGITAL EXPRESS PERU S.A.C. · RUC 20511048894<br>Calle Monte Grande N.º 171, Chacarilla del Estanque, Santiago de Surco.<br>Atención de reclamos: <a href="mailto:familyphoto171@gmail.com">familyphoto171@gmail.com</a></p>
+<form id="hoja" method="post" action="/api/reclamaciones"><noscript>Activa JavaScript para registrar la hoja y obtener tu constancia.</noscript><fieldset><legend>Datos del consumidor</legend>
+<label>Nombres y apellidos<input name="nombre" autocomplete="name" required maxlength="160"></label>
+<label>Tipo y número de documento<input name="documento" required maxlength="60"></label>
+<label>Domicilio<input name="domicilio" required maxlength="240" autocomplete="street-address"></label>
+<label>Correo para recibir respuesta<input type="email" name="correo" autocomplete="email" required maxlength="200"></label>
+<label>Teléfono de contacto<input type="tel" name="telefono" maxlength="40"></label>
+<label>Nombre del padre, madre o representante, si el consumidor es menor de edad<input name="representante" maxlength="160"></label></fieldset>
+<fieldset><legend>Datos de la compra o atención</legend>
+<label>Sede o canal<select name="sede"><option>Primavera</option><option>Monte Grande</option><option>Chorrillos</option><option>Web</option></select></label>
+<label>Bien contratado<select name="bien"><option>Producto</option><option>Servicio</option></select></label>
+<label>Descripción del producto o servicio<input name="descripcion" required maxlength="500"></label>
+<label>Monto reclamado en soles, si corresponde<input type="number" min="0" step="0.01" name="monto"></label></fieldset>
+<fieldset><legend>Detalle y pedido</legend>
+<label>Tipo<select name="tipo"><option>Reclamo</option><option>Queja</option></select></label><p>Elige reclamo si tu disconformidad es con el producto o servicio. Elige queja si se refiere a la atención.</p>
+<label>¿Qué ocurrió?<textarea name="detalle" required maxlength="4000"></textarea></label>
+<label>¿Qué solución solicitas?<textarea name="pedido" required maxlength="4000"></textarea></label></fieldset>
+<p>Usaremos estos datos para registrar y atender tu solicitud. El plazo de respuesta es de 15 días hábiles. También puedes acudir a Indecopi.</p><button>Registrar hoja de reclamación</button></form>
+<p id="estado" role="status"></p><article id="copia" hidden><h2>Constancia de registro</h2><pre></pre><button onclick="window.print()">Imprimir o guardar como PDF</button></article></main>
+<script>
+const form=document.querySelector('form'), statusLine=document.querySelector('#estado'), copy=document.querySelector('#copia');
+let attempt, previous;
+form.onsubmit=async event=>{
+  event.preventDefault();
+  const data=Object.fromEntries(new FormData(form)), snapshot=JSON.stringify(data);
+  if(previous!==snapshot){attempt=crypto.randomUUID();previous=snapshot}
+  const fields=[...form.elements]; fields.forEach(el=>el.disabled=true);
+  statusLine.textContent='Registrando…';
+  try{
+    const res=await fetch('/api/reclamaciones',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({attempt,data})});
+    if(!res.ok)throw Error();
+    const receipt=await res.json();
+    if(!receipt.numero||!receipt.fecha)throw Error();
+    copy.querySelector('pre').textContent=['Hoja N.º '+receipt.numero,'Fecha: '+new Date(receipt.fecha).toLocaleString('es-PE',{timeZone:'America/Lima'}),...Object.entries(data).filter(([,v])=>v).map(([k,v])=>k+': '+v)].join('\n');
+    form.hidden=true;copy.hidden=false;statusLine.textContent='Tu hoja quedó registrada.';copy.scrollIntoView();
+  }catch{fields.forEach(el=>el.disabled=false);statusLine.textContent='No pudimos confirmar el registro. Tus datos siguen en el formulario. Vuelve a intentar o escribe a familyphoto171@gmail.com.'}
+};
+</script></html>
