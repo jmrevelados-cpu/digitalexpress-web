@@ -24,3 +24,9 @@ export async function onRequestPost({request,env}) {
     return reply({numero:'WEB-'+String(row.numero).padStart(7,'0'),fecha:row.fecha},200);
   } catch {return reply({},503)}
 }
+export async function onRequestHead({env}) {
+  try {
+    await env.LIBRO_DB.prepare('SELECT numero FROM hojas LIMIT 0').all();
+    return new Response(null,{status:204,headers:{'Cache-Control':'no-store'}});
+  } catch {return new Response(null,{status:503,headers:{'Cache-Control':'no-store'}})}
+}
