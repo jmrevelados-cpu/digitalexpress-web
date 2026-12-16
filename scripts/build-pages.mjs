@@ -15,7 +15,7 @@ const files = [
   "assistant/knowledge.mjs",
   "tarifario/precios-foto-2026-10-15.mjs"
 ];
-const directories = ["assets/productos"];
+const directories = ["assets/productos", "paspartu"];
 await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 for (const path of files) {
