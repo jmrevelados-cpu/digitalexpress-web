@@ -196,7 +196,7 @@ function presentarAlbum() {
 }
 const portadas = {"Impresión de fotos":["Elige la medida y el acabado de tus copias.","--sheet:var(--s0);--x:0%;--y:0%"],"Álbumes":["Reúne tus mejores fotos en un álbum.","--sheet:var(--s0);--x:50%;--y:0%"],"Cuadros de madera":["Elige tu marco con o sin foto impresa.","--sheet:var(--s0);--x:100%;--y:0%"],"Cuadros con collage":["Combina varias fotos en un solo cuadro.","--sheet:var(--s0);--x:0%;--y:100%"],"Cuadros con paspartú":["Elige el color del borde interior de tu cuadro.","--sheet:var(--s0);--x:50%;--y:100%"],"Cuadros de firmas":["Guarda los mensajes de tus invitados.","--sheet:var(--s0);--x:100%;--y:100%"],"Personalizados":["Elige el regalo que quieres personalizar.","--sheet:var(--s1);--x:100%;--y:100%"]};
 const tonosPP=['Guinda · acuarelas','Beige · cuatro fotos','Verde salvia','Arena · paisaje','Naranja','Beige · marco negro','Varios tonos · borde ondulado','Arena · marco blanco','Rojo · borde ondulado','Azul oscuro','Guinda · tira de fotos','Rojo · ilustración','Beige · marco oscuro','Crema y mostaza','Celeste','Arena · marco dorado','Blanco y beige','Coral'];
-const ppRuta=i=>'paspartu/p'+(i+1)+'.webp';
+const ppRuta=i=>'paspartu/p'+(i+1)+'.webp?v=1';
 const ppNombre=i=>String(i+1).padStart(2,'0')+' · '+tonosPP[i];
 const ppColor=$('pp-color');
 function mostrarPP(){
